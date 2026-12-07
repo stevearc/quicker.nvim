@@ -90,7 +90,7 @@ end
 local function get_text_edit(item, needle, src_line)
   if not src_line then
     return nil
-  elseif item.text == needle then
+  elseif item.text == needle or util.sanitize_text(item.text) == needle then
     return nil
   elseif src_line ~= item.text then
     if item.text:gsub("^%s*", "") == src_line:gsub("^%s*", "") then
@@ -259,7 +259,9 @@ local function save_changes(bufnr, loclist_win)
       end
 
       -- add item to future qflist
-      item.text = text
+      if util.sanitize_text(item.text) ~= text then
+        item.text = text
+      end
       table.insert(new_items, item)
     end)()
     if exit_early then
