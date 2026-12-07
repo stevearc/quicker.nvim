@@ -377,7 +377,10 @@ add_qf_highlights = function(info)
       }
       if user_data.error_text then
         mark.virt_text = {
-          { user_data.error_text, virt_text_highlight_map[item.type:upper()] or "Normal" },
+          {
+            util.sanitize_text(user_data.error_text),
+            virt_text_highlight_map[item.type:upper()] or "Normal",
+          },
         }
       end
       vim.api.nvim_buf_set_extmark(qfbufnr, ns, i - 1, 0, mark)
@@ -516,6 +519,7 @@ function M.quickfixtextfunc(info)
     else
       trimmed_text = item.text
     end
+    trimmed_text = util.sanitize_text(trimmed_text)
     if item.valid == 1 then
       -- Matching line
       local lnum = item.lnum == 0 and " " or item.lnum

@@ -389,4 +389,40 @@ describe("editor", function()
     vim.cmd.write()
     test_util.assert_snapshot(bufnr, "edit_none_whitespace")
   end)
+
+  it("can edit lines alongside untouched multiline diagnostic items", function()
+    vim.cmd.edit({
+      args = {
+        test_util.make_tmp_file("edit_multiline_diag.txt", {
+          "original line",
+          "second line",
+        }),
+      },
+    })
+    local bufnr = vim.api.nvim_get_current_buf()
+    vim.fn.setqflist({
+      {
+        bufnr = bufnr,
+        text = "original line",
+        lnum = 1,
+        valid = 1,
+      },
+      {
+        bufnr = bufnr,
+        text = "Diagnostic\r\nwith newline",
+        lnum = 2,
+        type = "E",
+        valid = 1,
+      },
+    })
+    vim.cmd.copen()
+    wait_virt_text()
+    replace_text(1, "updated line")
+    vim.cmd.write()
+    assert.are.same(
+      { "updated line", "second line" },
+      vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+    )
+    assert.equals(false, vim.bo.modified)
+  end)
 end)
