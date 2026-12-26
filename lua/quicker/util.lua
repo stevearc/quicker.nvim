@@ -79,4 +79,11 @@ M.clamp = function(min, val, max)
   return math.max(min, math.min(val, max))
 end
 
+---Replace newlines, carriage returns, and NUL bytes so text renders cleanly on a single line
+---@param text string
+---@return string
+M.sanitize_text = function(text)
+  return (text:gsub("[%z\r\n]+$", ""):gsub("[%z\r\n]+", " "))
+end
+
 return M

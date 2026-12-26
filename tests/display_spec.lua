@@ -142,4 +142,66 @@ a.describe("display", function()
       assert.equals(icon, mark[3].sign_text)
     end
   end)
+
+  a.it("sanitizes newlines and carriage returns in quickfix text and virtual text", function()
+    local quicker = require("quicker")
+    local display = require("quicker.display")
+    local file = test_util.make_tmp_file("multiline_diag.txt", {
+      "import os",
+      "",
+      "b = a",
+    })
+    local bufnr = vim.fn.bufadd(file)
+    vim.fn.setqflist({
+      {
+        bufnr = bufnr,
+        text = "Unused import\nLine two\n",
+        lnum = 1,
+        type = "E",
+        valid = 1,
+      },
+      {
+        bufnr = bufnr,
+        text = "Undefined name\r\nMore details\r\n",
+        lnum = 3,
+        type = "W",
+        valid = 1,
+      },
+    })
+    vim.cmd.copen()
+    sleep(50)
+
+    local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+    assert.equals(2, #lines)
+    assert.equals(
+      "Unused import Line two",
+      lines[1]:sub(lines[1]:find(display.EM_QUAD, 1, true) + display.EM_QUAD_LEN)
+    )
+    assert.equals(
+      "Undefined name More details",
+      lines[2]:sub(lines[2]:find(display.EM_QUAD, 1, true) + display.EM_QUAD_LEN)
+    )
+
+    quicker.expand()
+    local ns = vim.api.nvim_create_namespace("quicker_highlights")
+    local function get_virt_texts()
+      local virt_texts = {}
+      for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { details = true })) do
+        if mark[4].virt_text then
+          table.insert(virt_texts, mark[4].virt_text[1][1])
+        end
+      end
+      return virt_texts
+    end
+    vim.wait(1000, function()
+      return #get_virt_texts() == 2
+    end)
+    assert.are.same({ "Unused import Line two", "Undefined name More details" }, get_virt_texts())
+
+    quicker.collapse()
+    vim.wait(1000, function()
+      return #get_virt_texts() == 2
+    end)
+    assert.are.same({ "Unused import Line two", "Undefined name More details" }, get_virt_texts())
+  end)
 end)
