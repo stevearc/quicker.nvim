@@ -13,7 +13,7 @@ local M = {}
 ---@field add_to_existing? boolean
 ---@field loclist_win? integer
 
----@param item QuickFixItem
+---@param item vim.fn.getqflist.ret.item
 ---@param new_text string
 local function update_item_text_keep_diagnostics(item, new_text)
   -- If this is an "error" item, replace the text with the source line and store that text
@@ -75,10 +75,10 @@ function M.expand(opts)
   quicker_ctx.num_after = num_after
 
   local items = {}
-  ---@type nil|QuickFixItem
+  ---@type nil|vim.fn.getqflist.ret.item
   local prev_item
   ---@param i integer
-  ---@return nil|QuickFixItem
+  ---@return nil|vim.fn.getqflist.ret.item
   local function get_next_item(i)
     local item = qf_list.items[i]
     for j = i + 1, #qf_list.items do
@@ -94,7 +94,6 @@ function M.expand(opts)
 
   for i, item in ipairs(qf_list.items) do
     (function()
-      ---@cast item QuickFixItem
       if item.valid == 0 or item.bufnr == 0 then
         return
       end

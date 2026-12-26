@@ -20,7 +20,7 @@ M.seek_to_position = function()
 end
 
 ---Calculate the current buffer/cursor location in the quickfix list
----@param list QuickFixItem[]
+---@param list vim.fn.getqflist.ret.item[]
 ---@return nil|integer
 M.calculate_pos = function(list)
   if vim.bo.buftype ~= "" then

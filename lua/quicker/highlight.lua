@@ -157,7 +157,7 @@ function M.buf_get_lsp_highlights(bufnr, lnum)
   return lsp_highlights
 end
 
----@param item QuickFixItem
+---@param item vim.fn.getqflist.ret.item
 ---@param line string
 ---@return quicker.TSHighlight[]
 M.get_heuristic_ts_highlights = function(item, line)

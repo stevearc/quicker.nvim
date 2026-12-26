@@ -15,21 +15,6 @@ M.EM_QUAD_LEN = EM_QUAD_LEN
 ---@field lnum? integer Encode the lnum separately for valid=0 items
 ---@field error_text? string Error text to be added as virtual text on the line
 
----@class (exact) QuickFixItem
----@field text string
----@field type string
----@field lnum integer line number in the buffer (first line is 1)
----@field end_lnum integer end of line number if the item is multiline
----@field col integer column number (first column is 1)
----@field end_col integer end of column number if the item has range
----@field vcol 0|1 if true "col" is visual column. If false "col" is byte index
----@field nr integer error number
----@field pattern string search pattern used to locate the error
----@field bufnr integer number of buffer that has the file name
----@field module string
----@field valid 0|1
----@field user_data? any
-
 ---@param type string
 ---@return string
 local function get_icon(type)
@@ -51,7 +36,7 @@ local virt_text_highlight_map = {
   N = "DiagnosticVirtualTextHint",
 }
 
----@param item QuickFixItem
+---@param item vim.fn.getqflist.ret.item
 M.get_filename_from_item = function(item)
   if item.module and item.module ~= "" then
     return item.module
@@ -74,7 +59,7 @@ local _col_width_cache = {}
 local _last_max_width = nil
 
 ---@param id integer
----@param items QuickFixItem[]
+---@param items vim.fn.getqflist.ret.item[]
 ---@return integer
 local function get_cached_qf_col_width(id, items)
   local current_max_width = config.max_filename_width()
@@ -96,7 +81,7 @@ local function get_cached_qf_col_width(id, items)
   return cached[1]
 end
 
----@param items QuickFixItem[]
+---@param items vim.fn.getqflist.ret.item[]
 ---@return table<integer, string>
 local function calc_whitespace_prefix(items)
   local prefixes = {}
@@ -193,7 +178,7 @@ local function schedule_highlights(info)
 end
 
 ---@param qfbufnr integer
----@param item QuickFixItem
+---@param item vim.fn.getqflist.ret.item
 ---@param line string
 ---@param lnum integer
 local function add_item_highlights_from_buf(qfbufnr, item, line, lnum)
@@ -283,7 +268,7 @@ end
 
 ---@param info QuickFixTextFuncInfo
 ---@return {qfbufnr: integer, id: integer, context?: any}
----@overload fun(info: QuickFixTextFuncInfo, all: true): {qfbufnr: integer, id: integer, items: QuickFixItem[], context?: any}
+---@overload fun(info: QuickFixTextFuncInfo, all: true): {qfbufnr: integer, id: integer, items: vim.fn.getqflist.ret.item[], context?: any}
 local function load_qf(info, all)
   local query
   if all then
@@ -328,7 +313,7 @@ add_qf_highlights = function(info)
   local start = vim.uv.hrtime() / 1e6
   for i = info.start_idx, info.end_idx do
     vim.api.nvim_buf_clear_namespace(qfbufnr, ns, i - 1, i)
-    ---@type nil|QuickFixItem
+    ---@type nil|vim.fn.getqflist.ret.item
     local item = qf_list.items[i]
     -- If the quickfix list has changed length since the async highlight job has started,
     -- we should abort and let the next async highlight task pick it up.
@@ -402,7 +387,7 @@ local function rpad(str, len)
   return str .. string.rep(" ", len - vim.api.nvim_strwidth(str))
 end
 
----@param items QuickFixItem[]
+---@param items vim.fn.getqflist.ret.item[]
 ---@return integer
 local function get_lnum_width(items)
   local max_len = 2

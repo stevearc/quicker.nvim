@@ -5,7 +5,7 @@
 ---@field private cache table<number, string[]>
 local FileCache = {}
 
----@param items QuickFixItem[]
+---@param items vim.fn.getqflist.ret.item[]
 ---@return quicker.FileCache
 function FileCache.new(items)
   local obj = {

@@ -70,13 +70,13 @@ local function setup(opts)
   vim.schedule(function()
     local list = vim.fn.getqflist({ all = 0 })
     if not vim.tbl_isempty(list.items) then
-      vim.fn.setqflist({}, "r", list)
+      vim.fn.setqflist({}, "r", list --[[@as vim.fn.setqflist.what]])
     end
     for _, winid in ipairs(vim.api.nvim_list_wins()) do
       if vim.api.nvim_win_is_valid(winid) then
         local llist = vim.fn.getloclist(winid, { all = 0 })
         if not vim.tbl_isempty(llist.items) then
-          vim.fn.setloclist(winid, {}, "r", llist)
+          vim.fn.setloclist(winid, {}, "r", llist --[[@as vim.fn.setqflist.what]])
         end
       end
     end
@@ -117,7 +117,7 @@ M.is_open = function(loclist_win)
   return require("quicker.util").is_open(loclist_win)
 end
 
----@class quicker.OpenCmdMods: vim.api.keyset.cmd.mods
+---@class quicker.OpenCmdMods: vim.api.keyset.cmd_mods
 ---@alias quicker.WinViewDict vim.fn.winrestview.dict
 
 ---@class (exact) quicker.OpenOpts

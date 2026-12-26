@@ -35,7 +35,7 @@ M.get_win_type = function(winid)
   end
 end
 
----@param item QuickFixItem
+---@param item vim.fn.getqflist.ret.item
 ---@return QuickFixUserData
 M.get_user_data = function(item)
   if type(item.user_data) == "table" then

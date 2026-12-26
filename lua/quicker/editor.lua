@@ -82,7 +82,7 @@ local function add_qf_error(bufnr, lnum, text, text_hl)
   })
 end
 
----@param item QuickFixItem
+---@param item vim.fn.getqflist.ret.item
 ---@param needle string
 ---@param src_line nil|string
 ---@return nil|table text_change
