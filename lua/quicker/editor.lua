@@ -399,8 +399,8 @@ function M.setup_editor(bufnr, aug)
     end
   end)
 
-  -- Set a name for the buffer so we can save it
-  local bufname = string.format("quickfix-%d", bufnr)
+  -- Give :write a buffer name without claiming a path in the working directory.
+  local bufname = string.format("quicker://quickfix/%d", bufnr)
   if vim.api.nvim_buf_get_name(bufnr) == "" then
     vim.api.nvim_buf_set_name(bufnr, bufname)
   end
