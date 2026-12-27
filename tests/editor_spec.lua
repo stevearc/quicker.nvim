@@ -38,6 +38,7 @@ describe("editor", function()
       },
     })
     vim.cmd.copen()
+    assert.matches("^quicker://", vim.api.nvim_buf_get_name(0))
     wait_virt_text()
     replace_text(1, "new text")
     vim.cmd.write()
